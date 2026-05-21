@@ -1,0 +1,36 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: toko_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: toko_online
+      MYSQL_USER: toko
+      MYSQL_PASSWORD: toko123
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - toko
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: toko_redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    networks:
+      - toko
+
+networks:
+  toko:
+
+volumes:
+  mysql_data:
